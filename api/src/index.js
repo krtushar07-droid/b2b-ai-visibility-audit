@@ -98,18 +98,16 @@ async function callTusharAi(prompt) {
     throw new Error("TUSHAR_AI_ENDPOINT or TUSHAR_AI_KEY is not configured");
   }
 
-  const isResponsesApi = endpoint.includes("/responses");
-  const payload = isResponsesApi
-    ? { model: "gpt-5-mini", input: prompt }
-    : { messages: [{ role: "user", content: prompt }] };
-
   const res = await fetch(endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "api-key": apiKey
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify({
+      model: "gpt-5-mini",
+      input: prompt
+    })
   });
 
   const rawBody = await res.text();
@@ -117,7 +115,7 @@ async function callTusharAi(prompt) {
     throw new Error(`Tushar AI HTTP ${res.status}: ${rawBody || "(empty response body)"}`);
   }
   if (!rawBody) {
-    throw new Error("Tushar AI returned HTTP 200 with an empty body—check TUSHAR_AI_ENDPOINT path");
+    throw new Error("Tushar AI returned HTTP 200 with an empty body");
   }
 
   let data;
@@ -127,12 +125,18 @@ async function callTusharAi(prompt) {
     return rawBody;
   }
 
-  return (
+  const outputText =
     data?.output_text ||
-    data?.output?.[0]?.content?.[0]?.text ||
-    data?.choices?.[0]?.message?.content ||
-    JSON.stringify(data)
-  );
+    data?.output
+      ?.filter((item) => item?.type === "message")
+      ?.flatMap((item) => item?.content || [])
+      ?.filter((c) => c?.type === "output_text" || typeof c?.text === "string")
+      ?.map((c) => c.text)
+      ?.join("\n")
+      ?.trim() ||
+    data?.choices?.[0]?.message?.content;
+
+  return outputText || JSON.stringify(data);
 }
 
 app.http("audit", {
