@@ -58,20 +58,42 @@ function scoreVendors(text) {
   return matches.map((m, idx) => ({ ...m, rank: idx + 1 }));
 }
 
+async function callGemini(prompt) {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) throw new Error("GEMINI_API_KEY is not configured");
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(key)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+    }
+  );
+  if (!res.ok) throw new Error(`Gemini error ${res.status}: ${await res.text()}`);
+  const data = await res.json();
+  return data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("\n") || "";
+}
+
+async function callDeepSeek(prompt) {
+  const key = process.env.DEEPSEEK_API_KEY;
+  if (!key) throw new Error("DEEPSEEK_API_KEY is not configured");
+  const res = await fetch("https://api.deepseek.com/chat/completions", {
+    method: "POST",
+    headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ model: "deepseek-flash", messages: [{ role: "user", content: prompt }], stream: false })
+  });
+  if (!res.ok) throw new Error(`DeepSeek error ${res.status}: ${await res.text()}`);
+  const data = await res.json();
+  return data?.choices?.[0]?.message?.content || "";
+}
+
 async function callTusharAi(prompt) {
   const endpoint = process.env.TUSHAR_AI_ENDPOINT;
-  if (!endpoint) throw new Error("TUSHAR_AI_ENDPOINT is not configured");
-
   const apiKey = process.env.TUSHAR_AI_KEY;
-  const headers = { "Content-Type": "application/json" };
-  if (apiKey) {
-    headers["api-key"] = apiKey;
-    headers["Authorization"] = `Bearer ${apiKey}`;
-  }
-
+  if (!endpoint || !apiKey) throw new Error("TUSHAR_AI_ENDPOINT or TUSHAR_AI_KEY is not configured");
   const res = await fetch(endpoint, {
     method: "POST",
-    headers,
+    headers: { "Content-Type": "application/json", "api-key": apiKey, "Authorization": `Bearer ${apiKey}` },
     body: JSON.stringify({ prompt, message: prompt, messages: [{ role: "user", content: prompt }] })
   });
   if (!res.ok) throw new Error(`Tushar AI error ${res.status}: ${await res.text()}`);
@@ -90,7 +112,9 @@ app.http("audit", {
       }
 
       let text = "";
-      if (engine === "tushar_ai") text = await callTusharAi(prompt);
+      if (engine === "gemini") text = await callGemini(prompt);
+      else if (engine === "deepseek") text = await callDeepSeek(prompt);
+      else if (engine === "tushar_ai") text = await callTusharAi(prompt);
       else return { status: 400, jsonBody: { error: `Unsupported engine: ${engine}` } };
 
       return { status: 200, jsonBody: { engine, text, matches: scoreVendors(text) } };
