@@ -3,60 +3,769 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study 2 — B2B SaaS AI Visibility Audit</title>
+  <title>B2B SaaS AI Visibility Audit — Study 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: system-ui, sans-serif; margin: 24px; background: #0f172a; color: #e2e8f0; }
-    h1 { font-size: 1.35rem; margin-bottom: 6px; }
-    .sub { color: #94a3b8; font-size: 0.9rem; margin-bottom: 18px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; max-width: 760px; }
-    label { display: block; margin-top: 10px; margin-bottom: 4px; font-size: 0.85rem; color: #cbd5e1; }
-    select, textarea, button { width: 100%; border-radius: 8px; border: 1px solid #475569; font-family: inherit; }
-    select, button { padding: 9px 12px; background: #0f172a; color: #f8fafc; font-size: 0.9rem; }
-    textarea { min-height: 150px; padding: 10px; background: #0f172a; color: #f8fafc; }
-    button { margin-top: 12px; background: #2563eb; border-color: #2563eb; font-weight: 600; cursor: pointer; }
-    pre { margin-top: 14px; background: #0f172a; padding: 12px; border-radius: 8px; overflow: auto; font-size: 0.82rem; }
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --error-text: #991b1b;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: grid;
+      place-items: center;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .status-chip {
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .engine-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .engine-pills {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        padding: 16px;
+      }
+    }
+
+    .engine-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .engine-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+
+    .engine-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .engine-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .engine-btn.active .engine-name {
+      color: var(--primary);
+    }
+
+    .engine-model {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .preset-chip {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 112px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      resize: vertical;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .actions-row {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .run-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 12px 22px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow);
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    .run-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .run-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .run-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .run-btn.loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .error-banner {
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      color: var(--error-text);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+      word-break: break-word;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--text);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: var(--border);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    .rank-badge {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      background: var(--surface-2);
+      color: var(--text-secondary);
+    }
+
+    .rank-1 {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .rank-2 {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .rank-3 {
+      background: #fce7f3;
+      color: #9d174d;
+    }
+
+    .id-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: var(--text-secondary);
+    }
+
+    .cat-tag {
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .num {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.85rem;
+    }
+
+    .response-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      font-size: 0.94rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 520px;
+      overflow-y: auto;
+      color: var(--text);
+    }
+
+    details {
+      margin-top: 4px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    pre.raw-code {
+      margin-top: 10px;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+
+    .empty-note {
+      padding: 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .hidden {
+      display: none;
+    }
   </style>
 </head>
 <body>
-  <h1>Study 2: B2B SaaS AI Visibility Audit</h1>
-  <div class="sub">30 Mixed Indian B2B SaaS Vendors (V01–V30)</div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">V30</div>
+        <div>
+          <h1 class="brand-title">B2B SaaS AI Visibility Audit</h1>
+          <p class="brand-sub">Study 2 · RQ3 &amp; H4 · 30 Vendors (V01–V30)</p>
+        </div>
+      </div>
+      <span id="statusChip" class="status-chip">Ready</span>
+    </div>
+  </header>
 
-  <div class="card">
-    <label for="engine">Engine</label>
-    <select id="engine">
-      <option value="gemini">Gemini</option>
-      <option value="deepseek">DeepSeek</option>
-      <option value="tushar_ai">Tushar AI</option>
-    </select>
+  <main class="main">
+    <section class="card">
+      <span class="field-label">1. Select AI Engine</span>
+      <div class="engine-pills" role="group" aria-label="AI Engine">
+        <button type="button" class="engine-btn active" data-engine="tushar_ai" onclick="selectEngine('tushar_ai', this)">
+          <span class="engine-name">Tushar AI</span>
+          <span class="engine-model">Foundry · gpt-5-mini</span>
+        </button>
+        <button type="button" class="engine-btn" data-engine="gemini" onclick="selectEngine('gemini', this)">
+          <span class="engine-name">Gemini</span>
+          <span class="engine-model">gemini-3.8-flash</span>
+        </button>
+        <button type="button" class="engine-btn" data-engine="deepseek" onclick="selectEngine('deepseek', this)">
+          <span class="engine-name">DeepSeek</span>
+          <span class="engine-model">deepseek-flash</span>
+        </button>
+      </div>
 
-    <label for="prompt">Prompt</label>
-    <textarea id="prompt" placeholder="Type your buyer prompt here..."></textarea>
+      <span class="field-label">2. Audit Prompt</span>
+      <div class="presets">
+        <button type="button" class="preset-chip" onclick="usePreset('Compare the top HRMS and payroll software platforms for growing businesses in India.')">HRMS &amp; Payroll (India)</button>
+        <button type="button" class="preset-chip" onclick="usePreset('Which CRM platforms are best suited for B2B sales teams in India?')">B2B CRM (India)</button>
+        <button type="button" class="preset-chip" onclick="usePreset('Compare GST billing, accounting, and expense management tools for Indian SMEs and enterprises.')">Billing &amp; Accounting</button>
+      </div>
 
-    <button onclick="runAudit()">Run Audit</button>
-    <pre id="output">Waiting for a run...</pre>
-  </div>
+      <textarea id="promptInput" placeholder="Enter your B2B SaaS visibility prompt..."></textarea>
+
+      <div class="actions-row">
+        <span class="hint">Scores first-appearance rank, total mentions, character index, and linked URLs.</span>
+        <button id="runBtn" type="button" class="run-btn" onclick="runAudit()">
+          <span class="spinner"></span>
+          <span id="runBtnLabel">Run Audit</span>
+        </button>
+      </div>
+    </section>
+
+    <div id="errorBox" class="error-banner hidden"></div>
+
+    <section id="resultsSection" class="hidden">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Vendors Matched</div>
+          <div id="statCount" class="stat-value">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Top Ranked (#1)</div>
+          <div id="statTop" class="stat-value">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Mentions</div>
+          <div id="statMentions" class="stat-value">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Vendor Visibility Scorecard</h2>
+          <button type="button" class="btn-ghost" onclick="exportCsv()">Export CSV</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>ID</th>
+                <th>Vendor</th>
+                <th>Category</th>
+                <th>Mentions</th>
+                <th>First Pos</th>
+                <th>Links</th>
+              </tr>
+            </thead>
+            <tbody id="scorecardBody"></tbody>
+          </table>
+        </div>
+        <div id="emptyMatches" class="empty-note hidden">
+          No tracked vendors (V01–V30) appeared in this response.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Model Response</h2>
+          <button type="button" class="btn-ghost" onclick="copyResponse()">Copy Text</button>
+        </div>
+        <div id="responseText" class="response-box"></div>
+      </div>
+
+      <div class="card">
+        <details>
+          <summary>Inspect Raw JSON Payload</summary>
+          <pre id="rawJson" class="raw-code"></pre>
+        </details>
+      </div>
+    </section>
+  </main>
 
   <script>
+    let selectedEngine = "tushar_ai";
+    let latestPayload = null;
+
+    function selectEngine(engine, el) {
+      selectedEngine = engine;
+      document.querySelectorAll(".engine-btn").forEach(btn => btn.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function usePreset(text) {
+      document.getElementById("promptInput").value = text;
+      document.getElementById("promptInput").focus();
+    }
+
+    function setStatus(text, isError = false) {
+      const chip = document.getElementById("statusChip");
+      chip.textContent = text;
+      chip.style.background = isError ? "#fef2f2" : "#f1f5f9";
+      chip.style.color = isError ? "#991b1b" : "#475569";
+      chip.style.borderColor = isError ? "#fecaca" : "#e2e8f0";
+    }
+
     async function runAudit() {
-      const engine = document.getElementById("engine").value;
-      const prompt = document.getElementById("prompt").value.trim();
-      const out = document.getElementById("output");
+      const prompt = document.getElementById("promptInput").value.trim();
+      const btn = document.getElementById("runBtn");
+      const label = document.getElementById("runBtnLabel");
+      const errorBox = document.getElementById("errorBox");
+      const resultsSection = document.getElementById("resultsSection");
+
       if (!prompt) {
-        out.textContent = "Please enter a prompt first.";
+        errorBox.textContent = "Please enter or select a prompt before running the audit.";
+        errorBox.classList.remove("hidden");
         return;
       }
-      out.textContent = "Running...";
+
+      btn.disabled = true;
+      btn.classList.add("loading");
+      label.textContent = "Running...";
+      errorBox.classList.add("hidden");
+      setStatus(`Querying ${selectedEngine}...`);
+
       try {
         const res = await fetch("/api/audit", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ engine, prompt })
+          body: JSON.stringify({ engine: selectedEngine, prompt })
         });
-        const data = await res.json();
-        out.textContent = JSON.stringify(data, null, 2);
+
+        const raw = await res.text();
+        const data = raw ? JSON.parse(raw) : {};
+
+        if (!res.ok) {
+          throw new Error(data.error || `Request failed with status ${res.status}`);
+        }
+
+        latestPayload = data;
+        renderResults(data);
+        resultsSection.classList.remove("hidden");
+        setStatus(`Completed · ${data.engine}`);
       } catch (err) {
-        out.textContent = "Error: " + err.message;
+        errorBox.textContent = err.message || "Unexpected error while running audit.";
+        errorBox.classList.remove("hidden");
+        resultsSection.classList.add("hidden");
+        setStatus("Error", true);
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove("loading");
+        label.textContent = "Run Audit";
       }
+    }
+
+    function renderResults(data) {
+      const matches = Array.isArray(data.matches) ? data.matches : [];
+      const totalMentions = matches.reduce((sum, m) => sum + (Number(m.count) || 0), 0);
+      const topVendor = matches[0]?.name || "None";
+
+      document.getElementById("statCount").textContent = String(matches.length);
+      document.getElementById("statTop").textContent = topVendor;
+      document.getElementById("statMentions").textContent = String(totalMentions);
+
+      const tbody = document.getElementById("scorecardBody");
+      const emptyNote = document.getElementById("emptyMatches");
+      tbody.innerHTML = "";
+
+      if (matches.length === 0) {
+        emptyNote.classList.remove("hidden");
+      } else {
+        emptyNote.classList.add("hidden");
+        matches.forEach(m => {
+          const rankClass = m.rank === 1 ? "rank-1" : m.rank === 2 ? "rank-2" : m.rank === 3 ? "rank-3" : "";
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><span class="rank-badge ${rankClass}">${m.rank}</span></td>
+            <td><span class="id-tag">${escapeHtml(m.vendorId)}</span></td>
+            <td><strong>${escapeHtml(m.name)}</strong></td>
+            <td><span class="cat-tag">${escapeHtml(m.cat)}</span></td>
+            <td class="num">${m.count}</td>
+            <td class="num">${m.earliestIdx}</td>
+            <td class="num">${m.links}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById("responseText").textContent = data.text || "";
+      document.getElementById("rawJson").textContent = JSON.stringify(data, null, 2);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function copyResponse() {
+      const text = document.getElementById("responseText").textContent || "";
+      if (!text) return;
+      navigator.clipboard?.writeText(text);
+    }
+
+    function exportCsv() {
+      if (!latestPayload || !Array.isArray(latestPayload.matches)) return;
+      const headers = ["Engine", "Rank", "VendorID", "VendorName", "Category", "Mentions", "FirstCharIndex", "Links"];
+      const lines = [headers.join(",")];
+      for (const m of latestPayload.matches) {
+        lines.push([
+          latestPayload.engine,
+          m.rank,
+          m.vendorId,
+          `"${String(m.name).replace(/"/g, '""')}"`,
+          `"${String(m.cat).replace(/"/g, '""')}"`,
+          m.count,
+          m.earliestIdx,
+          m.links
+        ].join(","));
+      }
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `study2_${latestPayload.engine}_${Date.now()}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
     }
   </script>
 </body>
