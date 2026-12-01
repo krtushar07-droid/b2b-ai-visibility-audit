@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study 2 — B2B SaaS AI Visibility Audit</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 24px; background: #0f172a; color: #e2e8f0; }
+    h1 { font-size: 1.35rem; margin-bottom: 6px; }
+    .sub { color: #94a3b8; font-size: 0.9rem; margin-bottom: 18px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; max-width: 760px; }
+    label { display: block; margin-top: 10px; margin-bottom: 4px; font-size: 0.85rem; color: #cbd5e1; }
+    select, textarea, button { width: 100%; border-radius: 8px; border: 1px solid #475569; font-family: inherit; }
+    select, button { padding: 9px 12px; background: #0f172a; color: #f8fafc; font-size: 0.9rem; }
+    textarea { min-height: 150px; padding: 10px; background: #0f172a; color: #f8fafc; }
+    button { margin-top: 12px; background: #2563eb; border-color: #2563eb; font-weight: 600; cursor: pointer; }
+    pre { margin-top: 14px; background: #0f172a; padding: 12px; border-radius: 8px; overflow: auto; font-size: 0.82rem; }
+  </style>
+</head>
+<body>
+  <h1>Study 2: B2B SaaS AI Visibility Audit</h1>
+  <div class="sub">30 Mixed Indian B2B SaaS Vendors (V01–V30)</div>
+
+  <div class="card">
+    <label for="engine">Engine</label>
+    <select id="engine">
+      <option value="gemini">Gemini</option>
+      <option value="deepseek">DeepSeek</option>
+      <option value="tushar_ai">Tushar AI</option>
+    </select>
+
+    <label for="prompt">Prompt</label>
+    <textarea id="prompt" placeholder="Type your buyer prompt here..."></textarea>
+
+    <button onclick="runAudit()">Run Audit</button>
+    <pre id="output">Waiting for a run...</pre>
+  </div>
+
+  <script>
+    async function runAudit() {
+      const engine = document.getElementById("engine").value;
+      const prompt = document.getElementById("prompt").value.trim();
+      const out = document.getElementById("output");
+      if (!prompt) {
+        out.textContent = "Please enter a prompt first.";
+        return;
+      }
+      out.textContent = "Running...";
+      try {
+        const res = await fetch("/api/audit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ engine, prompt })
+        });
+        const data = await res.json();
+        out.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        out.textContent = "Error: " + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
