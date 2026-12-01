@@ -1,8 +1,9 @@
 {
-  "name": "b2b-ai-visibility-audit-api",
+  "name": "api",
   "version": "1.0.0",
   "main": "src/index.js",
   "dependencies": {
-    "@azure/functions": "^4.0.0"
+    "@azure/functions": "^4.0.0",
+    "@azure/identity": "^4.0.0"
   }
 }
