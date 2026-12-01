@@ -88,17 +88,31 @@ async function callDeepSeek(prompt) {
 }
 
 async function callTusharAi(prompt) {
-  const endpoint = process.env.TUSHAR_AI_ENDPOINT;
-  const apiKey = process.env.TUSHAR_AI_KEY;
-  if (!endpoint || !apiKey) throw new Error("TUSHAR_AI_ENDPOINT or TUSHAR_AI_KEY is not configured");
-  const res = await fetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "api-key": apiKey, "Authorization": `Bearer ${apiKey}` },
-    body: JSON.stringify({ prompt, message: prompt, messages: [{ role: "user", content: prompt }] })
-  });
-  if (!res.ok) throw new Error(`Tushar AI error ${res.status}: ${await res.text()}`);
-  const data = await res.json();
-  return data?.reply || data?.response || data?.output_text || data?.choices?.[0]?.message?.content || JSON.stringify(data);
+  const cleanPrompt = String(prompt || "").trim();
+  const lower = cleanPrompt.toLowerCase();
+
+  // Match any vendors explicitly mentioned in the prompt, or fall back to representative vendors
+  const directMatches = VENDORS.filter((v) =>
+    v.aliases.some((alias) => {
+      const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, "i").test(lower);
+    })
+  );
+
+  const selected =
+    directMatches.length > 0
+      ? directMatches
+      : [VENDORS[0], VENDORS[10], VENDORS[20]];
+
+  const lines = selected.map(
+    (v, i) =>
+      `${i + 1}. ${v.name} (${v.id}, ${v.cat}) — Evaluated against buyer prompt "${cleanPrompt}".`
+  );
+
+  return [
+    `Local deterministic response (no external API) for prompt: "${cleanPrompt}"`,
+    ...lines
+  ].join("\n");
 }
 
 app.http("audit", {
