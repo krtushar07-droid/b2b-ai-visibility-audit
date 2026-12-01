@@ -1,4 +1,7 @@
 const { app } = require("@azure/functions");
+const { DefaultAzureCredential } = require("@azure/identity");
+
+const entraCredential = new DefaultAzureCredential();
 
 const VENDORS = [
   { id: "V01", name: "Darwinbox", cat: "HRMS & Payroll", aliases: ["darwinbox"] },
@@ -88,31 +91,26 @@ async function callDeepSeek(prompt) {
 }
 
 async function callTusharAi(prompt) {
-  const cleanPrompt = String(prompt || "").trim();
-  const lower = cleanPrompt.toLowerCase();
+  const endpoint = process.env.TUSHAR_AI_ENDPOINT;
+  if (!endpoint) throw new Error("TUSHAR_AI_ENDPOINT is not configured");
 
-  // Match any vendors explicitly mentioned in the prompt, or fall back to representative vendors
-  const directMatches = VENDORS.filter((v) =>
-    v.aliases.some((alias) => {
-      const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`, "i").test(lower);
+  const token = await entraCredential.getToken("https://cognitiveservices.azure.com/.default");
+  if (!token?.token) throw new Error("Failed to acquire Microsoft Entra ID token for Foundry");
+
+  const res = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token.token}`
+    },
+    body: JSON.stringify({
+      messages: [{ role: "user", content: prompt }],
+      temperature: 0.2
     })
-  );
-
-  const selected =
-    directMatches.length > 0
-      ? directMatches
-      : [VENDORS[0], VENDORS[10], VENDORS[20]];
-
-  const lines = selected.map(
-    (v, i) =>
-      `${i + 1}. ${v.name} (${v.id}, ${v.cat}) — Evaluated against buyer prompt "${cleanPrompt}".`
-  );
-
-  return [
-    `Local deterministic response (no external API) for prompt: "${cleanPrompt}"`,
-    ...lines
-  ].join("\n");
+  });
+  if (!res.ok) throw new Error(`Tushar AI error ${res.status}: ${await res.text()}`);
+  const data = await res.json();
+  return data?.choices?.[0]?.message?.content || data?.output_text || data?.reply || JSON.stringify(data);
 }
 
 app.http("audit", {
